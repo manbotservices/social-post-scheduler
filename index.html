@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Post Scheduler — Live Demo | ManBot</title>
+<meta name="description" content="ManBot Social Post Scheduler puts a week of Facebook, Instagram, and Google posts out at the times customers scroll, while the owner works.">
+<style>
+
+  :root{--navy:#0a1f44;--navy2:#122e63;--blue:#1d4ed8;--red:#b22234;--ink:#14213d;--muted:#5b6b8c;--bg:#f4f6fb;--card:#fff;--line:#dbe3f2;--green:#128c4b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  a{color:var(--blue);text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{background:var(--navy);color:#fff}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+  .brand{font-weight:800;font-size:1.35rem;letter-spacing:.5px;color:#fff}
+  .brand span{color:#7db3ff}
+  .nav a{color:#dbe7ff;margin-left:20px;font-size:.95rem}
+  .hero{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:44px 0 40px;text-align:center}
+  .hero h1{font-size:2.2rem;margin-bottom:10px}
+  .hero p{color:#cfe0ff;max-width:680px;margin:0 auto}
+  .price-tag{display:inline-block;margin-top:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);padding:6px 16px;border-radius:999px;font-weight:700}
+  .demo{display:grid;grid-template-columns:400px 1fr;gap:28px;padding:40px 0 56px;align-items:start}
+  .phone{background:#0b0f1a;border-radius:42px;padding:14px;box-shadow:0 24px 60px rgba(10,31,68,.35);position:sticky;top:20px}
+  .screen{background:#e9edf5;border-radius:32px;overflow:hidden;min-height:580px;display:flex;flex-direction:column}
+  .notch{height:26px;background:#0b0f1a;border-radius:0 0 16px 16px;width:150px;margin:0 auto}
+  .callbar{background:#fff;padding:14px 18px;border-bottom:1px solid var(--line);text-align:center}
+  .callbar .who{font-weight:800;color:var(--navy)}
+  .callbar .num{color:var(--muted);font-size:.88rem}
+  .callbar .state{font-size:.85rem;font-weight:700;margin-top:4px;color:var(--muted)}
+  .state.live{color:var(--green)} .state.wait{color:var(--blue)}
+  .tabs{display:flex;gap:6px;padding:12px 12px 0}
+  .tab{flex:1;border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 4px;font-weight:800;color:var(--muted);cursor:pointer;font-size:.9rem}
+  .tab.active{border-color:var(--red);color:var(--navy);background:#fdf1f3}
+  .msgs{flex:1;padding:16px 14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;max-height:400px}
+  .bubble{max-width:84%;padding:10px 14px;border-radius:18px;font-size:.95rem;animation:pop .25s ease;white-space:pre-wrap}
+  .bubble.biz{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:6px}
+  .bubble.cust{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+  .bubble.sys{background:transparent;color:var(--muted);font-size:.8rem;text-align:center;align-self:center;max-width:100%}
+  .typing{align-self:flex-start;background:#fff;border:1px solid var(--line);border-radius:18px;border-bottom-left-radius:6px;padding:10px 16px;color:var(--muted);font-size:.9rem}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .replybar{display:flex;gap:8px;padding:12px;background:#fff;border-top:1px solid var(--line)}
+  .replybar input{flex:1;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:.95rem;outline:none;min-width:0}
+  .replybar input:focus{border-color:var(--blue)}
+  .replybar button{background:var(--blue);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer}
+  .replybar button:disabled{background:#b9c6e2;cursor:not-allowed}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:20px}
+  .panel h2{font-size:1.2rem;color:var(--navy);margin-bottom:6px}
+  .panel .hint{color:var(--muted);font-size:.92rem;margin-bottom:16px}
+  .bigbtn{display:block;width:100%;background:var(--red);color:#fff;border:none;border-radius:12px;padding:16px;font-size:1.05rem;font-weight:800;cursor:pointer;text-align:center}
+  .bigbtn:hover{background:#8f1b2a}
+  .bigbtn:disabled{background:#d8a7b0;cursor:not-allowed}
+  .ghostbtn{display:block;width:100%;background:#fff;color:var(--blue);border:2px solid var(--blue);border-radius:12px;padding:12px;font-weight:700;cursor:pointer;margin-top:10px}
+  label{display:block;font-weight:700;color:var(--navy);font-size:.92rem;margin:14px 0 6px}
+  input[type=text],textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.95rem;font-family:inherit;outline:none}
+  input[type=text]:focus,textarea:focus,select:focus{border-color:var(--blue)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .check{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;color:var(--ink)}
+  .check input{width:18px;height:18px;flex:none}
+  .lead{border:1px solid var(--line);border-left:5px solid var(--green);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff;animation:pop .3s ease}
+  .lead .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .lead .name{font-weight:800;color:var(--navy)}
+  .lead .when{color:var(--muted);font-size:.82rem}
+  .lead .msg{margin-top:6px}
+  .tag{background:#e3f5ea;color:var(--green);font-weight:800;font-size:.72rem;padding:3px 10px;border-radius:999px;letter-spacing:.05em;white-space:nowrap}
+  .empty{color:var(--muted);text-align:center;padding:26px 10px;border:1px dashed var(--line);border-radius:12px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:#fff;padding:14px 22px;border-radius:12px;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.3);transition:transform .35s ease;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .pitch{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:0 0 56px}
+  .pitch .panel{margin-bottom:0;border-top:5px solid var(--navy2)}
+  .pitch .panel:nth-child(even){border-top-color:var(--red)}
+  footer{background:#071633;color:#8fa8d8;text-align:center;padding:26px 0;font-size:.9rem}
+  @media(max-width:880px){.demo{grid-template-columns:1fr}.phone{position:static;max-width:420px;margin:0 auto;width:100%}.row{grid-template-columns:1fr}}
+/* ManBot shared patriotic design system (embedded inline in each standalone page) */
+:root{
+  --navy:#0a1f44; --navy-deep:#06142e; --navy2:#122e63;
+  --red:#b22234; --red-bright:#c8102e; --white:#ffffff;
+  --ink:#14213d; --muted:#5b6b8c; --bg:#f4f6fb; --card:#ffffff; --line:#dbe3f2;
+  --gold:#f2c14e; --blue:#1d4ed8;
+}
+/* Star field over navy + flag-wave stripe under header/hero */
+header{background:linear-gradient(180deg,var(--navy-deep),var(--navy));box-shadow:0 2px 14px rgba(6,20,46,.35)}
+header{border-bottom:4px solid transparent;border-image:repeating-linear-gradient(90deg,var(--red) 0 46px,var(--white) 46px 92px,var(--navy2) 92px 138px) 4}
+.hero,.contact{
+  background:
+    radial-gradient(circle at 12% 22%,rgba(255,255,255,.95) 0 1.6px,transparent 2.4px),
+    radial-gradient(circle at 28% 68%,rgba(255,255,255,.8) 0 1.3px,transparent 2px),
+    radial-gradient(circle at 46% 14%,rgba(255,255,255,.85) 0 1.5px,transparent 2.2px),
+    radial-gradient(circle at 63% 42%,rgba(255,255,255,.7) 0 1.2px,transparent 1.9px),
+    radial-gradient(circle at 79% 18%,rgba(255,255,255,.95) 0 1.7px,transparent 2.5px),
+    radial-gradient(circle at 91% 58%,rgba(255,255,255,.8) 0 1.3px,transparent 2px),
+    radial-gradient(circle at 8% 84%,rgba(255,255,255,.65) 0 1.2px,transparent 1.9px),
+    radial-gradient(circle at 70% 86%,rgba(255,255,255,.75) 0 1.4px,transparent 2.1px),
+    linear-gradient(160deg,var(--navy-deep) 0%,var(--navy) 48%,var(--navy2) 78%,#7a1626 130%);
+}
+.hero{border-bottom:6px solid var(--red)}
+.brand{display:inline-flex;align-items:center;gap:10px}
+.brand img{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 8%;border:2px solid var(--white);box-shadow:0 0 0 2px var(--red)}
+.btn,.bigbtn{background:linear-gradient(180deg,var(--red-bright),var(--red))}
+.btn:hover,.bigbtn:hover{filter:brightness(1.12)}
+h2{letter-spacing:.01em}
+.svc,.step,.pcard,.panel,.faq details,.prices{box-shadow:0 6px 20px rgba(10,31,68,.07)}
+.svc{border-top:4px solid var(--navy2)} .svc:nth-child(even){border-top-color:var(--red)}
+.step .n{background:var(--red)}
+.pcard.hot{border-color:var(--red)}
+footer{background:var(--navy-deep);border-top:4px solid var(--red)}
+.trustbar{background:linear-gradient(180deg,#0d2652,#081a3d);border-top:3px solid var(--gold,#f2c14e);padding:20px 16px;text-align:center}
+.trustbar .tb-title{color:#f2c14e;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;margin-bottom:10px}
+.trustbar ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center}
+.trustbar li{color:#fff;font-weight:700;font-size:1rem}
+.trustbar li::before{content:"★ ";color:#c8102e}
+.trustbar p{color:#b9c9ec;font-size:.9rem;margin:10px auto 0;max-width:640px}
+.hero-avatar{border:3px solid rgba(255,255,255,.85);outline:3px solid var(--red);outline-offset:4px}
+.demos{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px}
+.demo-card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--red);border-radius:16px;padding:26px;box-shadow:0 6px 20px rgba(10,31,68,.07)}
+.demo-card h3{color:var(--navy);margin-bottom:8px}
+.demo-card p{color:var(--muted);margin-bottom:18px}
+.demo-card .btn{margin-right:0}
+@media(max-width:820px){.brand img{width:36px;height:36px}.nav{flex-wrap:wrap;gap:8px}}
+
+
+  .tag.blue{background:#e2eaff;color:var(--blue)}
+  .tag.amber{background:#fdf0d5;color:#9a6a00}
+  .daybadge{display:inline-block;background:var(--navy);color:#fff;font-weight:800;font-size:.78rem;padding:3px 12px;border-radius:999px;letter-spacing:.06em}
+
+  .tag.blue{background:#e2eaff;color:var(--blue)}
+  .tag.amber{background:#fdf0d5;color:#9a6a00}
+  .tag.red{background:#fbe3e7;color:var(--red)}
+  .tag.grey{background:#e8edf6;color:var(--muted)}
+  .leadrow{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fbfdff}
+  .leadrow .who{font-weight:800;color:var(--navy)}
+  .leadrow .what{color:var(--muted);font-size:.88rem}
+  .counters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  .counter{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;background:#fbfdff}
+  .counter .n{font-size:1.7rem;font-weight:800;color:var(--navy)}
+  .counter .l{color:var(--muted);font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+
+  .tag.gold{background:#fdf0d5;color:#9a6a00}
+  .ratingstrip{display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:16px;background:linear-gradient(135deg,#fffaf0,#fbfdff)}
+  .ratingstrip .big{font-size:2.2rem;font-weight:800;color:var(--navy);line-height:1}
+  .ratingstrip .stars{color:#f0a500;font-size:1.35rem;letter-spacing:2px;line-height:1.2}
+  .ratingstrip .sub2{color:var(--muted);font-size:.88rem;font-weight:600}
+
+
+  .jobrow{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff}
+  .jobrow .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .jobrow .who{font-weight:800;color:var(--navy)}
+  .jobrow .what{color:var(--muted);font-size:.88rem;margin-top:2px}
+  .progress{height:10px;background:#e8edf6;border-radius:999px;overflow:hidden;margin-top:10px}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--navy2),var(--red));border-radius:999px;transition:width .7s ease}
+  .report{border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fffdf5;animation:pop .3s ease}
+  .report .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .report .name{font-weight:800;color:var(--navy)}
+  .report ul{margin:8px 0 0 18px;color:var(--ink);font-size:.92rem}
+  .report li{margin:3px 0}
+
+  .postrow{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:#fbfdff}
+  .postrow .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .postrow .who{font-weight:800;color:var(--navy)}
+  .postrow .what{color:var(--muted);font-size:.88rem;margin-top:2px}
+  .postrow .text{margin-top:8px}
+  .postrow .engage{margin-top:8px;font-weight:700;color:var(--navy);font-size:.92rem}
+  .plat{font-weight:800;font-size:.72rem;padding:3px 10px;border-radius:999px;letter-spacing:.05em;white-space:nowrap}
+  .plat.fb{background:#e2eaff;color:#1d4ed8}.plat.ig{background:#fbe3f1;color:#b02a7a}.plat.google{background:#e3f5ea;color:#128c4b}
+  .tag.green{background:#e3f5ea;color:var(--green)}
+</style>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="https://manbotservices.com"><img src="manbot-avatar.webp" alt="ManBot avatar">Man<span>Bot</span></a>
+    <nav><a href="https://manbotservices.com#pricing">Pricing</a><a href="https://manbotservices.com#contact">Contact</a></nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <img class="hero-avatar" src="manbot-avatar.webp" alt="ManBot avatar" style="width:130px;height:150px;object-fit:cover;object-position:50% 5%;border-radius:16px;margin-bottom:14px">
+    <h1>Social Post Scheduler</h1>
+    <p>Write a week of posts in one sitting — ManBot puts them out on Facebook, Instagram, and Google at the times your customers actually scroll, while you work.</p>
+    <span class="price-tag">$25/mo · BOGO mix-and-match · in All Access $149/mo</span>
+  </div>
+</div>
+
+<div class="wrap demo">
+  <div>
+    <div class="phone">
+      <div class="screen">
+        <div class="notch"></div>
+        <div class="callbar">
+          <div class="who" id="bizDisplay">Sunset Auto Repair</div>
+          <div class="num">Social feed · posts, comments &amp; messages</div>
+          <div class="state" id="state">A week of posts queued — hit “Run the week”</div>
+        </div>
+        <div class="msgs" id="msgs">
+          <div class="bubble sys">Seven posts are queued for the week, Monday through Sunday. Watch each one go out on its day — and watch the likes, comments, and calls roll in.</div>
+        </div>
+        <div class="replybar">
+          <input id="replyInput" type="text" placeholder="Comment or message as a follower…">
+          <button id="replyBtn">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <h2>Try it</h2>
+      <p class="hint">Run a compressed week: dated day by day, every post goes out at its best time and the engagement rolls in — including a weekend special that makes the phone ring.</p>
+      <button class="bigbtn" id="sendBtn">📣 Run the week</button>
+      <button class="ghostbtn" id="resetBtn">Reset demo</button>
+      <p class="hint" id="status" style="margin:14px 0 0" role="status">Ready.</p>
+      <div class="counters">
+        <div class="counter"><div class="n" id="cPosts">0</div><div class="l">Posts published</div></div>
+        <div class="counter"><div class="n" id="cEngage">0</div><div class="l">Likes &amp; comments</div></div>
+        <div class="counter"><div class="n" id="cCalls">0</div><div class="l">Calls from posts</div></div>
+      </div>
+      <p class="hint" style="margin-top:12px">Try commenting “How much?” in the phone — ManBot answers and invites the call.</p>
+    </div>
+
+    <div class="panel">
+      <h2>✍️ Compose a post</h2>
+      <p class="hint">Write your own, pick the platform and day, and it joins the queue in date order. Add it before its day comes and it posts in sequence.</p>
+      <label for="composeText">Your post</label>
+      <textarea id="composeText" rows="3" placeholder="e.g. Free brake inspections all week at {business} — mention this post!"></textarea>
+      <div class="row">
+        <div>
+          <label for="composePlatform">Platform</label>
+          <select id="composePlatform">
+            <option value="fb" selected>Facebook</option>
+            <option value="ig">Instagram</option>
+            <option value="google">Google</option>
+          </select>
+        </div>
+        <div>
+          <label for="composeDay">Day</label>
+          <select id="composeDay"></select>
+        </div>
+      </div>
+      <button class="ghostbtn" id="composeBtn">Add to queue</button>
+    </div>
+
+    <div class="panel">
+      <h2>This week’s post queue</h2>
+      <p class="hint">Monday through Sunday, in order, with real dates — the whole week planned in one sitting.</p>
+      <div id="queueList"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Settings the business sets once</h2>
+      <p class="hint">Try it with your own business name — that’s exactly how your posts read to customers.</p>
+      <div class="row">
+        <div>
+          <label for="bizName">Business name</label>
+          <input type="text" id="bizName" value="Sunset Auto Repair">
+        </div>
+        <div>
+          <label for="postTime">Best posting time</label>
+          <select id="postTime">
+            <option value="morning">Morning scroll — 7:30 AM</option>
+            <option value="lunch" selected>Lunch scroll — 12:15 PM</option>
+            <option value="evening">Evening scroll — 7:45 PM</option>
+          </select>
+        </div>
+      </div>
+      <label>Post to</label>
+      <label class="check"><input type="checkbox" id="platFb" checked> Facebook</label>
+      <label class="check"><input type="checkbox" id="platIg" checked> Instagram</label>
+      <label class="check"><input type="checkbox" id="platGoogle" checked> Google</label>
+      <label class="check"><input type="checkbox" id="patriotic" checked> Include the Saturday patriotic/community post 🇺🇸</label>
+      <label for="tplTip">Weekly theme — tip of the week <span style="color:var(--muted);font-weight:600">({business} fills in automatically)</span></label>
+      <textarea id="tplTip" rows="2">🔧 Tip of the week from {business}: check your tire pressure monthly — it saves fuel and tire wear. Questions? Just message us!</textarea>
+      <label for="tplBefore">Weekly theme — before &amp; after</label>
+      <textarea id="tplBefore" rows="2">✨ Before &amp; after at {business}: this one came in rough and left rolling like new. Your turn — message us for a quote!</textarea>
+      <label for="tplSpecial">Weekly theme — special offer</label>
+      <textarea id="tplSpecial" rows="2">🎉 Weekend special at {business}: $25 off any brake job booked this weekend. Call now and mention this post!</textarea>
+      <label for="tplCommunity">Weekly theme — community</label>
+      <textarea id="tplCommunity" rows="2">🇺🇸 Proud to serve our neighbors here at {business}. Thank you for keeping it local — we appreciate every one of you!</textarea>
+      <p class="hint" style="margin-top:14px">Runs locally on your device — no AI hype. You approve every word it posts.</p>
+    </div>
+
+    <div class="panel" style="text-align:center">
+      <h2>Want your pages working while you do?</h2>
+      <p class="hint">$25/mo on its own, part of the buy-2-get-1-free mix-and-match, or included in All Access at $149/mo. Pair it with the $99 Top Tier Bundle — first 100 customers lock that bundle at $79/mo for life.</p>
+      <a class="bigbtn" href="mailto:aaron@manbotservices.com?subject=Social%20Post%20Scheduler%20for%20my%20business">Get Social Post Scheduler</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap pitch">
+  <div class="panel"><h2>📣 One sitting, whole week</h2><p class="hint">Plan Monday through Sunday in minutes. ManBot publishes each post on its day, at the time your customers actually scroll.</p></div>
+  <div class="panel"><h2>💬 Engagement handled</h2><p class="hint">Comments get a warm reply and “How much?” messages get an answer with an invitation to call — no follower left hanging.</p></div>
+  <div class="panel"><h2>📞 Posts that ring</h2><p class="hint">Weekend specials and community posts turn scrollers into callers, and the counter shows exactly what each post brought in.</p></div>
+</div>
+
+<section class="trustbar" aria-label="ManBot values">
+  <div class="tb-title">Built Different</div>
+  <ul>
+    <li>Private &amp; Secure</li>
+    <li>No Data Harvesting</li>
+    <li>No Data-Center Clouds</li>
+    <li>No Electric-Grid Spikes</li>
+  </ul>
+  <p>ManBot runs lean and local-minded: your customer data stays yours, nothing is harvested or sold, and smart automation does the work without giant data centers straining the grid.</p>
+</section>
+<footer>
+  <div class="wrap">ManBot (Aaron Villa) · <a href="https://manbotservices.com" style="color:#cfe0ff">manbotservices.com</a> · aaron@manbotservices.com</div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var msgs=document.getElementById('msgs'),
+      state=document.getElementById('state'),
+      status=document.getElementById('status'),
+      sendBtn=document.getElementById('sendBtn'),
+      resetBtn=document.getElementById('resetBtn'),
+      replyInput=document.getElementById('replyInput'),
+      replyBtn=document.getElementById('replyBtn'),
+      queueList=document.getElementById('queueList'),
+      toast=document.getElementById('toast'),
+      bizDisplay=document.getElementById('bizDisplay');
+  var timers=[], running=false, finished=false, currentDay=-1;
+  var counts={posts:0,engage:0,calls:0};
+
+  // Real calendar dates: the demo week starts next Monday.
+  var weekStart=(function(){
+    var d=new Date();d.setHours(0,0,0,0);
+    var add=(8-d.getDay())%7; if(add===0)add=7;
+    d.setDate(d.getDate()+add); return d;
+  })();
+  var DAYNAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function dayDate(offset){var d=new Date(weekStart);d.setDate(d.getDate()+offset);return d;}
+  function fmtDay(offset){var d=dayDate(offset);return DAYNAMES[d.getDay()]+', '+MONTHS[d.getMonth()]+' '+d.getDate();}
+  function fmtShort(offset){var d=dayDate(offset);return DAYNAMES[d.getDay()].slice(0,3)+', '+MONTHS[d.getMonth()]+' '+d.getDate();}
+
+  var PLATFORMS={fb:'Facebook',ig:'Instagram',google:'Google'};
+  var basePosts=[
+    {day:0,platform:'fb',theme:'tip',likes:18,comments:2,calls:0},
+    {day:1,platform:'ig',theme:'before',likes:42,comments:5,calls:1,comment:'That looks amazing! How long did it take?'},
+    {day:2,platform:'fb',theme:'community',likes:27,comments:4,calls:0},
+    {day:3,platform:'google',theme:'tip',likes:11,comments:1,calls:2,howMuch:true},
+    {day:4,platform:'ig',theme:'special',likes:56,comments:8,calls:6,weekend:true},
+    {day:5,platform:'fb',theme:'community',likes:73,comments:9,calls:2,patriotic:true},
+    {day:6,platform:'google',theme:'community',likes:14,comments:2,calls:3}
+  ];
+  var posts=[];
+
+  function clonePosts(keepComposed){
+    var composed=keepComposed?posts.filter(function(p){return p.composed;}):[];
+    posts=basePosts.map(function(p){
+      return {day:p.day,platform:p.platform,theme:p.theme,likes:p.likes,comments:p.comments,calls:p.calls,
+        comment:p.comment||null,howMuch:!!p.howMuch,weekend:!!p.weekend,patriotic:!!p.patriotic,
+        composed:false,text:null,status:'QUEUED',cls:'grey',engageShown:false};
+    }).concat(composed.map(function(p){
+      p.status='QUEUED';p.cls='grey';p.engageShown=false;return p;
+    }));
+    sortPosts();
+  }
+  function sortPosts(){posts.sort(function(a,b){return a.day-b.day;});}
+  function later(fn,ms){timers.push(setTimeout(fn,ms));}
+  function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+  function scrollMsgs(){msgs.scrollTop=msgs.scrollHeight;}
+  function bubble(text,cls){
+    var d=document.createElement('div');d.className='bubble '+cls;d.textContent=text;
+    msgs.appendChild(d);scrollMsgs();return d;
+  }
+  function bizName(){return document.getElementById('bizName').value.trim()||'Your Business';}
+  function fill(t){return t.replace(/\{business\}/g,bizName());}
+  function postText(p){
+    if(p.composed)return fill(p.text);
+    var id={tip:'tplTip',before:'tplBefore',special:'tplSpecial',community:'tplCommunity'}[p.theme];
+    return fill(document.getElementById(id).value.trim());
+  }
+  function postTime(){
+    return {morning:'7:30 AM',lunch:'12:15 PM',evening:'7:45 PM'}[document.getElementById('postTime').value];
+  }
+  function platformOn(p){
+    return document.getElementById({fb:'platFb',ig:'platIg',google:'platGoogle'}[p]).checked;
+  }
+  function showToast(text){
+    toast.textContent=text;toast.classList.add('show');
+    later(function(){toast.classList.remove('show');},4200);
+  }
+  function setState(text,cls){state.textContent=text;state.className='state '+cls;}
+  function setStatus(text){status.textContent=text;}
+  function refreshCounters(){
+    document.getElementById('cPosts').textContent=counts.posts;
+    document.getElementById('cEngage').textContent=counts.engage;
+    document.getElementById('cCalls').textContent=counts.calls;
+  }
+
+  function renderQueue(){
+    queueList.innerHTML='';
+    posts.forEach(function(p){
+      var d=document.createElement('div');d.className='postrow';
+      d.innerHTML='<div class="top"><div><div class="who"></div><div class="what"></div></div>'+
+        '<span><span class="plat"></span> <span class="tag"></span></span></div>'+
+        '<div class="text"></div><div class="engage"></div>';
+      d.querySelector('.who').textContent=fmtDay(p.day);
+      d.querySelector('.what').textContent='Posts at '+postTime()+(p.composed?' · your post':'');
+      var plat=d.querySelector('.plat');plat.textContent=PLATFORMS[p.platform];plat.className='plat '+p.platform;
+      var tag=d.querySelector('.tag');tag.textContent=p.status;tag.className='tag '+p.cls;
+      d.querySelector('.text').textContent=postText(p);
+      d.querySelector('.engage').textContent=p.engageShown?
+        '👍 '+p.likes+' likes · 💬 '+p.comments+' comments'+(p.calls?' · 📞 '+p.calls+' call'+(p.calls===1?'':'s'):''):'';
+      queueList.appendChild(d);
+    });
+  }
+
+  function sendBiz(text){
+    var t=document.createElement('div');t.className='typing';t.textContent='•••';
+    msgs.appendChild(t);scrollMsgs();
+    later(function(){t.remove();bubble(text,'biz');},800);
+  }
+
+  function publishPost(p,done){
+    if(!platformOn(p.platform)){
+      p.status='SKIPPED';p.cls='amber';renderQueue();
+      bubble('⏭ '+fmtShort(p.day)+' '+PLATFORMS[p.platform]+' post skipped — that platform is turned off in Settings.','sys');
+      setStatus(PLATFORMS[p.platform]+' is off, so the '+fmtDay(p.day)+' post was skipped — visibly, never silently.');
+      later(done,900);return;
+    }
+    if(p.patriotic&&!document.getElementById('patriotic').checked){
+      p.status='SKIPPED';p.cls='amber';renderQueue();
+      bubble('⏭ Saturday patriotic/community post skipped — turned off in Settings.','sys');
+      setStatus('Patriotic/community post is off, so Saturday stayed quiet. Flip it on and reset to see it work.');
+      later(done,900);return;
+    }
+    p.status='POSTED ✓';p.cls='green';renderQueue();
+    bubble('📣 '+PLATFORMS[p.platform]+' · '+fmtDay(p.day)+' · '+postTime(),'sys');
+    bubble(postText(p),'biz');
+    counts.posts++;refreshCounters();
+    setStatus('Posted to '+PLATFORMS[p.platform]+' for '+fmtDay(p.day)+' at '+postTime()+' — while you worked.');
+    later(function(){
+      p.engageShown=true;renderQueue();
+      counts.engage+=p.likes+p.comments;counts.calls+=p.calls;refreshCounters();
+      bubble('👍 '+p.likes+' likes · 💬 '+p.comments+' comments'+
+        (p.calls?' · 📞 '+p.calls+' call'+(p.calls===1?'':'s')+' from this post':''),'sys');
+      if(p.weekend){
+        showToast('📞 Weekend special is ringing: '+p.calls+' calls from one post at '+bizName()+'!');
+        setStatus('The weekend special did its job — '+p.calls+' calls came straight from that post.');
+      }
+      var extra=0;
+      if(p.comment){
+        extra=2600;
+        later(function(){
+          bubble('Follower comment: “'+p.comment+'”','cust');
+          later(function(){
+            sendBiz('Thank you! Most jobs like this are back on the road in a day — message us and we’ll take a look at yours. 🇺🇸');
+            setStatus('A comment came in and ManBot answered warmly — no follower left hanging.');
+          },1100);
+        },1000);
+      }
+      if(p.howMuch){
+        extra=2600;
+        later(function(){
+          bubble('Follower message: “How much for a brake job?”','cust');
+          later(function(){
+            sendBiz('Great question! Brake jobs at '+bizName()+' start with a free inspection, then we quote it straight before any work. Call us and mention this post — we’ll get you taken care of.');
+            counts.calls++;refreshCounters();
+            setStatus('“How much?” answered with an invitation to call — that message just became a lead.');
+            showToast('💬 “How much?” answered — one more call coming to '+bizName()+'.');
+          },1100);
+        },1000);
+      }
+      later(done,1200+extra);
+    },1500);
+  }
+
+  function processDay(day){
+    if(day>6){finishRun();return;}
+    currentDay=day;
+    bubble('— '+fmtDay(day).toUpperCase()+' —','sys');
+    setState(fmtDay(day)+' — posts going out at '+postTime(),'wait');
+    var todays=posts.filter(function(p){return p.day===day&&p.status==='QUEUED';});
+    if(!todays.length){
+      bubble('No post queued for '+fmtShort(day)+'.','sys');
+      later(function(){processDay(day+1);},900);return;
+    }
+    var i=0;
+    (function next(){
+      if(i>=todays.length){later(function(){processDay(day+1);},700);return;}
+      publishPost(todays[i++],next);
+    })();
+  }
+
+  function finishRun(){
+    running=false;finished=true;currentDay=7;
+    sendBtn.disabled=false;
+    setState('✅ Week complete — pages worked while you did','live');
+    setStatus('Done: '+counts.posts+' posts published · '+counts.engage+' likes & comments · '+
+      counts.calls+' calls from posts. One sitting of writing, a whole week of presence. Reset to run it again.');
+    showToast('📣 Week done: '+counts.posts+' posts, '+counts.calls+' calls for '+bizName()+'!');
+  }
+
+  sendBtn.addEventListener('click',function(){
+    if(running)return;
+    if(!document.getElementById('bizName').value.trim()){setStatus('⚠ Add your business name in Settings first.');return;}
+    var tplIds=['tplTip','tplBefore','tplSpecial','tplCommunity'];
+    for(var i=0;i<tplIds.length;i++){
+      if(!document.getElementById(tplIds[i]).value.trim()){
+        setStatus('⚠ One of your weekly theme templates is empty — fill it in Settings so no post goes out blank.');return;
+      }
+    }
+    if(!platformOn('fb')&&!platformOn('ig')&&!platformOn('google')){
+      setStatus('⚠ Every platform is turned off — switch at least one on in Settings.');return;
+    }
+    clearTimers();running=true;finished=false;currentDay=-1;
+    counts={posts:0,engage:0,calls:0};refreshCounters();
+    clonePosts(true);renderQueue();
+    sendBtn.disabled=true;
+    bizDisplay.textContent=bizName();
+    msgs.innerHTML='';
+    bubble('Social week started for '+bizName()+' — '+fmtDay(0)+' through '+fmtDay(6),'sys');
+    setStatus('ManBot is publishing the week day by day, in order, at your best posting time.');
+    later(function(){processDay(0);},600);
+  });
+
+  document.getElementById('composeBtn').addEventListener('click',function(){
+    var text=document.getElementById('composeText').value.trim();
+    if(!text){setStatus('⚠ Your post is empty — write something first, then add it to the queue.');return;}
+    var platform=document.getElementById('composePlatform').value;
+    var day=Number(document.getElementById('composeDay').value);
+    if(!platformOn(platform)){
+      setStatus('⚠ '+PLATFORMS[platform]+' is turned off in Settings — switch it on or pick another platform.');return;
+    }
+    var p={day:day,platform:platform,theme:null,likes:23,comments:3,calls:1,comment:null,
+      howMuch:false,weekend:false,patriotic:false,composed:true,text:text,status:'QUEUED',cls:'grey',engageShown:false};
+    posts.push(p);sortPosts();renderQueue();
+    document.getElementById('composeText').value='';
+    if(finished||day<=currentDay){
+      setStatus('The week already ran past '+fmtDay(day)+', so your post goes out right now instead of waiting.');
+      bubble('✍️ Your post for '+fmtShort(day)+' — posting now since that day already passed:','sys');
+      publishPost(p,function(){});
+    }else{
+      setStatus('Added to the queue for '+fmtDay(day)+' on '+PLATFORMS[platform]+' — it will post in sequence when its day comes.');
+      showToast('✍️ Queued for '+fmtDay(day)+' on '+PLATFORMS[platform]+'.');
+    }
+  });
+
+  // Courtesy response queue: common polite phrases always get a warm answer,
+  // so a conversation never ends in silence.
+  var courtesy=[
+    {re:/\b(thank|thanks|thx|appreciate|grateful)\b/i,
+     msg:function(){return 'You\'re welcome! Happy to help — that\'s what '+bizName()+' is here for. 🇺🇸';}},
+    {re:/\b(you\'re welcome|youre welcome|no problem|anytime|my pleasure)\b/i,
+     msg:function(){return 'Anytime! We appreciate you choosing '+bizName()+'.';}},
+    {re:/\b(sorry|apolog)/i,
+     msg:function(){return 'No worries at all — no apology needed. We\'ve got you covered.';}},
+    {re:/\b(good morning)\b/i,
+     msg:function(){return 'Good morning! Thanks for reaching out to '+bizName()+' — how can we help today?';}},
+    {re:/\b(good afternoon)\b/i,
+     msg:function(){return 'Good afternoon! Thanks for reaching out to '+bizName()+' — how can we help today?';}},
+    {re:/\b(good evening)\b/i,
+     msg:function(){return 'Good evening! Thanks for reaching out to '+bizName()+' — how can we help tonight?';}},
+    {re:/^(hi|hello|hey|howdy)\b/i,
+     msg:function(){return 'Hello! Great to hear from you — '+bizName()+' here. What can we do for you?';}},
+    {re:/\b(bye|goodbye|see you|talk soon|have a good|have a great)\b/i,
+     msg:function(){return 'Take care, and thanks again for choosing '+bizName()+'! We\'re here whenever you need us. 🇺🇸';}},
+    {re:/\b(great|awesome|perfect|excellent|wonderful|fantastic|amazing|love it)\b/i,
+     msg:function(){return 'Glad to hear it! We aim to please at '+bizName()+'.';}},
+    {re:/\b(please)\b/i,
+     msg:function(){return 'Of course! Consider it done — we\'ll take care of it right away.';}},
+    {re:/^(ok|okay|sounds good|got it|will do|roger)\b/i,
+     msg:function(){return 'Perfect — we\'ll take it from here and confirm shortly. Thanks for choosing '+bizName()+'!';}},
+    {re:/^(yes|yeah|yep|sure|absolutely|definitely)\b/i,
+     msg:function(){return 'Great — consider it locked in. We\'ll confirm the details shortly!';}},
+    {re:/^(no|nope|not now|maybe later)\b/i,
+     msg:function(){return 'No problem at all — the door\'s always open at '+bizName()+' whenever you\'re ready.';}}
+  ];
+  function courtesyReply(text){
+    for(var i=0;i<courtesy.length;i++){
+      if(courtesy[i].re.test(text))return courtesy[i].msg();
+    }
+    return null;
+  }
+
+  function sendReply(){
+    var text=replyInput.value.trim();
+    if(!text)return;
+    replyInput.value='';
+    bubble('Follower: '+text,'cust');
+    if(/\b(how much|price|cost|quote|estimate)\b/i.test(text)){
+      counts.calls++;refreshCounters();
+      setStatus('“How much?” answered with an invitation to call — that comment just became a lead.');
+      showToast('💬 Price question answered — one more call coming to '+bizName()+'.');
+      later(function(){
+        sendBiz('Great question! Every job at '+bizName()+' starts with a free inspection, then we quote it straight before any work. Call us and mention this post — we’ll get you taken care of.');
+      },1000);
+      return;
+    }
+    var polite=courtesyReply(text);
+    if(polite){
+      setStatus('ManBot answered the follower with a courtesy reply — no one left hanging.');
+      later(function(){sendBiz(polite);},1100);
+    }else{
+      setStatus('Follower message received — ManBot acknowledged it and flagged it for you.');
+      showToast('🔔 Follower message flagged for the owner.');
+      later(function(){
+        sendBiz('Got it — thanks for reaching out to '+bizName()+'! A real person will follow up shortly.');
+      },1100);
+    }
+  }
+  replyBtn.addEventListener('click',sendReply);
+  replyInput.addEventListener('keydown',function(e){if(e.key==='Enter')sendReply();});
+
+  document.getElementById('bizName').addEventListener('input',function(){
+    bizDisplay.textContent=bizName();renderQueue();
+  });
+  ['tplTip','tplBefore','tplSpecial','tplCommunity','postTime'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',renderQueue);
+    document.getElementById(id).addEventListener('change',renderQueue);
+  });
+
+  resetBtn.addEventListener('click',function(){
+    clearTimers();running=false;finished=false;currentDay=-1;
+    counts={posts:0,engage:0,calls:0};refreshCounters();
+    clonePosts(false);renderQueue();
+    msgs.innerHTML='<div class="bubble sys">Seven posts are queued for the week, Monday through Sunday. Watch each one go out on its day — and watch the likes, comments, and calls roll in.</div>';
+    setState('A week of posts queued — hit “Run the week”','');
+    setStatus('Ready.');
+    sendBtn.disabled=false;replyInput.value='';
+    bizDisplay.textContent=bizName();
+  });
+
+  var composeDay=document.getElementById('composeDay');
+  for(var d=0;d<7;d++){
+    var o=document.createElement('option');o.value=d;o.textContent=fmtDay(d);
+    composeDay.appendChild(o);
+  }
+  clonePosts(false);
+  renderQueue();
+  refreshCounters();
+})();
+</script>
+</body>
+</html>
